@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="colleges-page">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-icon">🏛️</div>
+            <h1>Government Colleges Directory</h1>
+            <p class="page-subtitle">Discover quality education at government institutions across Jammu & Kashmir</p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number">{{ colleges|length }}</span>
+                    <span class="stat-label">Colleges Listed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">25+</span>
+                    <span class="stat-label">Districts Covered</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">Courses Available</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Search Section -->
+    <div style="margin-top: 1cm;" class="search-container">
+        {% if user_preferences and user_preferences.preferred_stream %}
+        <!-- Personalized Suggestion -->
+        <div class="personalization-banner">
+            <div class="personalization-content">
+                <div class="personalization-icon">🎯</div>
+                <div class="personalization-text">
+                    <h3>Personalized for You</h3>
+                    <p>Based on your profile, we're highlighting colleges that offer <strong>{{ user_preferences.preferred_stream|title }}</strong> programs.</p>
+                    {% if user_preferences.suggested_stream %}
+                    <a href="{{ url_for('colleges', stream=user_preferences.suggested_stream) }}" class="suggestion-btn">
+                        <span class="btn-icon">🔍</span>
+                        <span>View {{ user_preferences.suggested_stream|title }} Colleges</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="search-wrapper">
+            <h2 class="search-title">
+                <span class="search-icon">🔍</span>
+                Find Your Perfect College
+            </h2>
+            
+            <form method="GET" action="{{ url_for('colleges') }}" class="advanced-search-form" id="searchForm">
+                <div class="search-grid">
+                    <div class="search-group">
+                        <label for="location" class="search-label">
+                            <span class="label-icon">📍</span>
+                            <span>Location</span>
+                        </label>
+                        <div class="search-input-wrapper">
+                            <input type="text" 
+                                   id="location" 
+                                   name="location" 
+                                   class="search-input" 
+                                   placeholder="Enter city, district, or region..."
+                                   value="{{ request.args.get('location', '') }}">
+                            <span class="input-icon">📍</span>
+                        </div>
+                    </div>
+                    
+                    <div class="search-group">
+                        <label for="stream" class="search-label">
+                            <span class="label-icon">📚</span>
+                            <span>Stream</span>
+                        </label>
+                        <select id="stream" name="stream" class="search-select">
+                            <option value="">All Streams</option>
+                            <option value="science" {% if request.args.get('stream') == 'science' %}selected{% endif %}>Science</option>
+                            <option value="commerce" {% if request.args.get('stream') == 'commerce' %}selected{% endif %}>Commerce</option>
+                            <option value="arts" {% if request.args.get('stream') == 'arts' %}selected{% endif %}>Arts</option>
+                            <option value="engineering" {% if request.args.get('stream') == 'engineering' %}selected{% endif %}>Engineering</option>
+                            <option value="medical" {% if request.args.get('stream') == 'medical' %}selected{% endif %}>Medical</option>
+                            <option value="management" {% if request.args.get('stream') == 'management' %}selected{% endif %}>Management</option>
+                        </select>
+                    </div>
+                    
+                    <div class="search-group">
+                        <label for="type" class="search-label">
+                            <span class="label-icon">🏛️</span>
+                            <span>College Type</span>
+                        </label>
+                        <select id="type" name="type" class="search-select">
+                            <option value="">All Types</option>
+                            <option value="university" {% if request.args.get('type') == 'university' %}selected{% endif %}>University</option>
+                            <option value="degree_college" {% if request.args.get('type') == 'degree_college' %}selected{% endif %}>Degree College</option>
+                            <option value="professional" {% if request.args.get('type') == 'professional' %}selected{% endif %}>Professional College</option>
+                            <option value="polytechnic" {% if request.args.get('type') == 'polytechnic' %}selected{% endif %}>Polytechnic</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="search-actions">
+                    <button type="submit" class="search-btn primary">
+                        <span class="btn-icon">🔍</span>
+                        <span class="btn-text">Search Colleges</span>
+                    </button>
+                    <button type="button" class="search-btn secondary" onclick="clearFilters()">
+                        <span class="btn-icon">🔄</span>
+                        <span class="btn-text">Clear Filters</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="quick-filters">
+        <h3 class="filters-title">Quick Filters:</h3>
+        <div class="filter-tags">
+            <a href="{{ url_for('colleges', location='Srinagar') }}" class="filter-tag {% if request.args.get('location') == 'Srinagar' %}active{% endif %}">
+                <span class="tag-icon">🏔️</span>
+                <span>Srinagar</span>
+            </a>
+            <a href="{{ url_for('colleges', location='Jammu') }}" class="filter-tag {% if request.args.get('location') == 'Jammu' %}active{% endif %}">
+                <span class="tag-icon">🏰</span>
+                <span>Jammu</span>
+            </a>
+            <a href="{{ url_for('colleges', stream='engineering') }}" class="filter-tag {% if request.args.get('stream') == 'engineering' %}active{% endif %}">
+                <span class="tag-icon">⚙️</span>
+                <span>Engineering</span>
+            </a>
+            <a href="{{ url_for('colleges', stream='medical') }}" class="filter-tag {% if request.args.get('stream') == 'medical' %}active{% endif %}">
+                <span class="tag-icon">🏥</span>
+                <span>Medical</span>
+            </a>
+            <a href="{{ url_for('colleges', type='university') }}" class="filter-tag {% if request.args.get('type') == 'university' %}active{% endif %}">
+                <span class="tag-icon">🎓</span>
+                <span>Universities</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-container">
+        {% if colleges %}
+            <div class="results-header">
+                <h2 class="results-title">
+                    <span class="results-icon">📋</span>
+                    <span class="results-count">{{ colleges|length }}</span> Colleges Found
+                    {% if request.args.get('location') or request.args.get('stream') or request.args.get('type') %}
+                        <span class="results-filters">for your search criteria</span>
+                    {% endif %}
+                </h2>
+                <div class="view-options">
+                    <button class="view-btn active" data-view="grid" type="button" title="Grid View">
+                        <span class="view-icon">⚏</span>
+                    </button>
+                    <button class="view-btn" data-view="list" type="button" title="List View">
+                        <span class="view-icon">≡</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="colleges-grid" id="collegesGrid">
+                {% for college in colleges %}
+                <div class="college-card modern">
+                    <div class="college-header">
+                        <div class="college-badge">
+                            <span class="badge-icon">🏛️</span>
+                            <span class="badge-text">Government</span>
+                        </div>
+                        <div class="college-rating">
+                            <span class="rating-stars">★★★★☆</span>
+                            <span class="rating-text">4.2</span>
+                        </div>
+                    </div>
+                    
+                    <div class="college-content">
+                        <h3 class="college-name">{{ college.name }}</h3>
+                        
+                        <div class="college-meta">
+                            <div class="meta-item">
+                                <span class="meta-icon">📍</span>
+                                <span class="meta-text">{{ college.location }}</span>
+                            </div>
+                            {% if college.established_year %}
+                            <div class="meta-item">
+                                <span class="meta-icon">📅</span>
+                                <span class="meta-text">Est. {{ college.established_year }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if college.streams_offered %}
+                        <div class="college-streams">
+                            <span class="streams-label">Streams:</span>
+                            <div class="streams-list">
+                                {% for stream in college.streams_offered.split(',') %}
+                                <span class="stream-tag">{{ stream.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if college.courses_offered %}
+                        <div class="college-courses">
+                            <h4 class="section-title">
+                                <span class="title-icon">📖</span>
+                                Courses Offered
+                            </h4>
+                            <p class="section-content">{{ college.courses_offered }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if college.facilities %}
+                        <div class="college-facilities">
+                            <h4 class="section-title">
+                                <span class="title-icon">🏢</span>
+                                Facilities
+                            </h4>
+                            <div class="facilities-list">
+                                {% for facility in college.facilities.split(',')[:4] %}
+                                <span class="facility-tag">{{ facility.strip() }}</span>
+                                {% endfor %}
+                                {% if college.facilities.split(',')|length > 4 %}
+                                <span class="facility-more">+{{ college.facilities.split(',')|length - 4 }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if college.eligibility %}
+                        <div class="college-eligibility">
+                            <h4 class="section-title">
+                                <span class="title-icon">✅</span>
+                                Eligibility
+                            </h4>
+                            <p class="section-content">{{ college.eligibility }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="college-footer">
+                        <div class="college-actions">
+                            {% if college.website %}
+                            <a href="{{ college.website }}" target="_blank" class="action-btn primary">
+                                <span class="btn-icon">🌐</span>
+                                <span>Visit Website</span>
+                            </a>
+                            {% endif %}
+                            <button class="action-btn secondary" onclick="viewDetails('{{ college.id or loop.index }}')">
+                                <span class="btn-icon">📄</span>
+                                <span>View Details</span>
+                            </button>
+                            <button class="action-btn outline" onclick="saveCollege('{{ college.id or loop.index }}')">
+                                <span class="btn-icon">💾</span>
+                                <span>Save</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination (if needed) -->
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Showing {{ colleges|length }} of {{ colleges|length }} colleges
+                </div>
+            </div>
+            
+        {% else %}
+            <div class="no-results-container">
+                <div class="no-results-icon">🔍</div>
+                <h2 class="no-results-title">No Colleges Found</h2>
+                <p class="no-results-message">
+                    {% if request.args.get('location') or request.args.get('stream') or request.args.get('type') %}
+                        We couldn't find any colleges matching your search criteria. Try adjusting your filters or search terms.
+                    {% else %}
+                        No colleges are currently available in our directory. Please check back later.
+                    {% endif %}
+                </p>
+                <div class="no-results-actions">
+                    <button class="action-btn primary" onclick="clearFilters()">
+                        <span class="btn-icon">🔄</span>
+                        <span>Clear All Filters</span>
+                    </button>
+                    <a href="{{ url_for('colleges') }}" class="action-btn secondary">
+                        <span class="btn-icon">🏠</span>
+                        <span>View All Colleges</span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function clearFilters() {
+    // Clear all form inputs
+    const form = document.getElementById('searchForm');
+    if (form) {
+        form.reset();
+    }
+    
+    // Navigate to clean URL without parameters
+    window.location.href = '{{ url_for("colleges") }}';
+}
+
+function viewDetails(collegeId) {
+    // Implement college details modal or redirect
+    console.log('Viewing details for college:', collegeId);
+    alert('College details would be shown here');
+}
+
+function saveCollege(collegeId) {
+    // Implement save to favorites functionality
+    console.log('Saving college:', collegeId);
+    alert('College saved to your favorites!');
+}
+
+// View toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const viewButtons = document.querySelectorAll('.view-btn');
+    const collegesGrid = document.getElementById('collegesGrid');
+    const searchForm = document.getElementById('searchForm');
+    
+    console.log('View buttons found:', viewButtons.length);
+    console.log('Colleges grid found:', collegesGrid);
+    
+    if (viewButtons.length === 0) {
+        console.error('No view buttons found!');
+        return;
+    }
+    
+    if (!collegesGrid) {
+        console.error('Colleges grid not found!');
+        return;
+    }
+    
+    viewButtons.forEach((btn, index) => {
+        console.log(`Setting up button ${index}:`, btn.dataset.view);
+        
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Button clicked:', this.dataset.view);
+            
+            // Update active state
+            viewButtons.forEach(b => {
+                b.classList.remove('active');
+                console.log('Removed active from button:', b.dataset.view);
+            });
+            this.classList.add('active');
+            console.log('Added active to button:', this.dataset.view);
+            
+            // Update grid layout
+            const view = this.dataset.view;
+            if (view === 'list') {
+                collegesGrid.classList.add('list-view');
+                console.log('Added list-view class');
+            } else {
+                collegesGrid.classList.remove('list-view');
+                console.log('Removed list-view class');
+            }
+        });
+    });
+    
+    // Add search form functionality
+    if (searchForm) {
+        // Add loading state when form is submitted
+        searchForm.addEventListener('submit', function() {
+            const submitButton = searchForm.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.innerHTML = '<span class="btn-icon">⏳</span><span class="btn-text">Searching...</span>';
+                submitButton.disabled = true;
+            }
+        });
+        
+        // Add real-time filter indicators
+        const filterInputs = searchForm.querySelectorAll('input, select');
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                updateFilterIndicators();
+            });
+        });
+    }
+    
+    // Initialize filter indicators
+    updateFilterIndicators();
+});
+
+// Function to update filter indicators
+function updateFilterIndicators() {
+    const location = document.getElementById('location')?.value || '';
+    const stream = document.getElementById('stream')?.value || '';
+    const type = document.getElementById('type')?.value || '';
+    
+    const hasFilters = location || stream || type;
+    
+    // Update results header if it exists
+    const resultsFilters = document.querySelector('.results-filters');
+    if (resultsFilters) {
+        if (hasFilters) {
+            resultsFilters.style.display = 'inline';
+        } else {
+            resultsFilters.style.display = 'none';
+        }
+    }
+    
+    // Update quick filter tags to show active state
+    const filterTags = document.querySelectorAll('.filter-tag');
+    filterTags.forEach(tag => {
+        const href = tag.getAttribute('href');
+        if (href) {
+            const url = new URL(href, window.location.origin);
+            const tagLocation = url.searchParams.get('location');
+            const tagStream = url.searchParams.get('stream');
+            const tagType = url.searchParams.get('type');
+            
+            if ((tagLocation && tagLocation === location) ||
+                (tagStream && tagStream === stream) ||
+                (tagType && tagType === type)) {
+                tag.classList.add('active');
+            } else {
+                tag.classList.remove('active');
+            }
+        }
+    });
+}
+</script>
+
+<style>
+/* Personalization Banner Styles */
+.personalization-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.personalization-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.personalization-icon {
+    font-size: 3rem;
+    background: rgba(255, 255, 255, 0.2);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.personalization-text h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    color: #fff;
+}
+
+.personalization-text p {
+    margin: 0 0 1rem 0;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.suggestion-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    text-decoration: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.suggestion-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+    .personalization-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .personalization-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 2rem;
+    }
+    
+    .personalization-text h3 {
+        font-size: 1.3rem;
+    }
+}
+</style>
+{% endblock %}
